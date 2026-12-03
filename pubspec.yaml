@@ -1,7 +1,7 @@
 name: Data4Diabetes
 description: Data4Diabetes App
 publish_to: none
-version: 2025.12.1+45
+version: 2026.12.1+46
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -58,6 +58,8 @@ flutter_icons:
   image_path: "images/launcher_icon_new.png"
 
 flutter:
+  config:
+    enable-swift-package-manager: false
   generate: true
   uses-material-design: true
   assets:

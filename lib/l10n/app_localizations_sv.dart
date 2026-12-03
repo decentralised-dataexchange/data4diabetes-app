@@ -63,6 +63,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsMySharedData => 'Min Delade Data';
 
   @override
+  String get settingsArchivedDocuments => 'Arkiverade Dokument';
+
+  @override
   String get settingsPrivacyDashboard => 'Min Integritets Dashboard';
 
   @override

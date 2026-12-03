@@ -1,7 +1,12 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
-  exclude: [ ios/**, android/**, test/** ]
+  exclude:
+    - ios/**
+    - android/**
+    - test/**
+    - build/**
+    - web/**
   plugins:
     - dart_code_metrics
 

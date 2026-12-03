@@ -1,3 +1,4 @@
+import 'package:Data4Diabetes/app/core/wallet/wallet_settings.dart';
 import 'dart:ui';
 
 import 'package:Data4Diabetes/app/LanguageSupport.dart';
@@ -31,9 +32,8 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     _initLocale();
     _initPrivacyDashboard();
-    var platform = const MethodChannel('io.igrant.data4diabetes.channel');
     // initialize wallet
-    platform.invokeMethod('InitWallet');
+    WalletSettings.initWallet().then((_) => WalletSettings.checkWalletStatus());
   }
 
   Future<void> _initLocale() async {

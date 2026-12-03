@@ -1,3 +1,6 @@
+import '../../developerOptions/controllers/credentials_controller.dart';
+import '../../developerOptions/views/credentials_view.dart';
+import 'package:Data4Diabetes/app/core/wallet/wallet_settings.dart';
 import 'package:Data4Diabetes/app/data/model/deleteAccount/deleteAccountRequest.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -39,6 +42,38 @@ class SettingsController extends BaseController {
     build.value = packageInfo?.buildNumber ?? "";
   }
 
+  // Developer Options open after this many taps on the version text.
+  static const int developerOptionsTaps = 5;
+  static const Duration _tapWindow = Duration(seconds: 2);
+  int _versionTaps = 0;
+  DateTime? _lastVersionTap;
+
+  void onVersionTapped() {
+    final now = DateTime.now();
+    if (_lastVersionTap == null || now.difference(_lastVersionTap!) > _tapWindow) {
+      _versionTaps = 0;
+    }
+    _lastVersionTap = now;
+    _versionTaps++;
+    final left = developerOptionsTaps - _versionTaps;
+    Get.closeAllSnackbars();
+    if (left <= 0) {
+      _versionTaps = 0;
+      if (Get.isRegistered<CredentialsController>()) {
+        Get.find<CredentialsController>().load();
+      }
+      Get.to(() => CredentailsView());
+    } else if (_versionTaps >= 2) {
+      Get.rawSnackbar(
+        message: left == 1
+            ? 'Tap once more to open Developer Options'
+            : 'Tap $left more times to open Developer Options',
+        duration: const Duration(milliseconds: 900),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
   void refreshLanguage() async {
     languageCode.value = Get.locale?.languageCode ?? '';
   }
@@ -49,7 +84,7 @@ class SettingsController extends BaseController {
     Set<String> keys = _prefs.getKeys();
 
     for (String key in keys) {
-      if (key != 'languageCode') {
+      if (!WalletSettings.isKeptOnLogout(key)) {
         await _prefs.remove(key);
       }
     }

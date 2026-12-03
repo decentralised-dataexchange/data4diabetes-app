@@ -30,6 +30,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Allowing camera access enables you to take pictures of your food, which we will use to calculate its calories and provide you with nutritional information. We will not access your camera for any other purpose without your permission.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock your wallet.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

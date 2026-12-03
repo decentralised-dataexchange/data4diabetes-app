@@ -1,3 +1,4 @@
+import 'package:Data4Diabetes/app/core/wallet/wallet_settings.dart';
 import 'package:Data4Diabetes/app/core/base/base_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -16,7 +17,7 @@ class RestoreController extends BaseController {
       final restoreResponse = await platform.invokeMethod('Restore');
 
       if (restoreResponse == "restored") {
-        final response = await platform.invokeMethod('InitWallet');
+        final response = await WalletSettings.initWallet();
         if (response == "walletReadyToUse") {
           hideLoading();
           Get.offAll(MainView());

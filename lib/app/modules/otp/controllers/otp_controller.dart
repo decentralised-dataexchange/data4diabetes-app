@@ -38,24 +38,48 @@ class OtpController extends BaseController {
     VerifyOtpRequest request = VerifyOtpRequest(
       otp: verifyOtpController.text,
     );
+
+    VerifyOtpResponse response;
+
+    // 1. Verify the OTP. Only this step decides "Invalid otp".
     try {
-      VerifyOtpResponse response = await _impl.verifyOTP(request);
-      if (response.token != null) {
-        _preferenceManagerImpl.setString('token', response.token);
-        SharedPreferences _prefs = await SharedPreferences.getInstance();
-        _prefs.setString('privacyDashboarduserId', response.lastname);
-        _prefs.setString('privacyDashboardApiKey', PrivacyDashboard().apiKey);
-        _prefs.setString('privacyDashboardbaseUrl', PrivacyDashboard().baseUrl);
-        _prefs.setString('privacyDashboardorgId', PrivacyDashboard().organisationId);
-        if(loginController.sharePhoneNumber.value!=""){
-          _prefs.setString('userMobileNumber', loginController.sharePhoneNumber.value);
-        }else if(registerController.sharePhoneNumber.value!=""){
-          _prefs.setString('userMobileNumber', registerController.sharePhoneNumber.value);
-        }
+      response = await _impl.verifyOTP(request);
+    } catch (e, st) {
+      debugPrint('verifyOTP failed: $e\n$st');
+      GetSnackToast(
+        message: e is ApiException ? e.message : 'Invalid otp',
+      );
+      hideLoading();
 
-        var platform = const MethodChannel('io.igrant.data4diabetes.channel');
+      return;
+    }
 
-        if (loginController.isControl.value){
+    if (response.token == null) {
+      GetSnackToast(message: 'Invalid otp');
+      hideLoading();
+
+      return;
+    }
+
+    try {
+      // 2. Save the login data
+      _preferenceManagerImpl.setString('token', response.token);
+      SharedPreferences _prefs = await SharedPreferences.getInstance();
+      _prefs.setString('privacyDashboarduserId', response.lastname);
+      _prefs.setString('privacyDashboardApiKey', PrivacyDashboard().apiKey);
+      _prefs.setString('privacyDashboardbaseUrl', PrivacyDashboard().baseUrl);
+      _prefs.setString('privacyDashboardorgId', PrivacyDashboard().organisationId);
+      if(loginController.sharePhoneNumber.value!=""){
+        _prefs.setString('userMobileNumber', loginController.sharePhoneNumber.value);
+      }else if(registerController.sharePhoneNumber.value!=""){
+        _prefs.setString('userMobileNumber', registerController.sharePhoneNumber.value);
+      }
+
+      var platform = const MethodChannel('io.igrant.data4diabetes.channel');
+
+      // 3. Privacy Dashboard sync is optional. A failure must not block login.
+      if (loginController.isControl.value) {
+        try {
           var fetchUserResponse = await platform.invokeMethod('GetIndividual', {
             "apiKey": PrivacyDashboard().apiKey,
             "baseUrl": PrivacyDashboard().baseUrl,
@@ -68,7 +92,8 @@ class OtpController extends BaseController {
           String? name = individual['name'];
           String? phone = individual['phone'];
           var languageCode = _languageController.languageCode.value;
-          var updateResponse = await platform.invokeMethod('UpdateIndividual', {
+
+          await platform.invokeMethod('UpdateIndividual', {
             "apiKey": PrivacyDashboard().apiKey,
             "baseUrl": PrivacyDashboard().baseUrl,
             "individualId": id,
@@ -78,18 +103,21 @@ class OtpController extends BaseController {
             "fcmToken": PushHelper.fcmToken,
             "deviceType": Platform.isIOS? "ios" : "android"
           });
+        } catch (e, st) {
+          // Log only and carry on
+          debugPrint('Privacy Dashboard sync failed (login continues): $e\n$st');
         }
-        hideLoading();
-        verifyOtpController.clear();
-
-        // initialize wallet
-        platform.invokeMethod('InitWallet');
-        //  Get.offAll(MainView());
-        Get.to(RestoreView());
       }
-    } catch (e) {
-      GetSnackToast(message: 'Invalid otp');
+
       hideLoading();
+      verifyOtpController.clear();
+
+      // 4. Initialize wallet and continue
+      platform.invokeMethod('InitWallet');
+      Get.to(RestoreView());
+    } catch (e, st) {
+      debugPrint('Post-login setup failed: $e\n$st');
+      GetSnackToast(message: 'Something went wrong. Please try again.');
     } finally {
       hideLoading();
     }

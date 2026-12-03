@@ -1,37 +1,51 @@
 package io.igrant.data4diabetes
 
-import android.content.Intent
-import android.util.Log
-import com.github.privacydashboard.PrivacyDashboard
-import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
-import com.github.privacydashboard.utils.ViewMode
-import io.flutter.embedding.android.FlutterFragmentActivity
-import io.igrant.data_wallet.indy.LedgerNetworkType
-import io.igrant.data_wallet.utils.DataWallet
-import io.igrant.data_wallet.utils.DataWalletConfigurations
-import io.igrant.data_wallet.utils.DeleteWalletResult
-import io.igrant.data_wallet.utils.InitializeWalletCallback
-import io.igrant.data_wallet.utils.InitializeWalletState
-import io.igrant.data_wallet.utils.MessageTypes
-import io.igrant.data_wallet.utils.NotificationListener
-import io.igrant.data_wallet.utils.dataAgreement.DataAgreementUtils
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import io.igrant.data_wallet.utils.SelfAttestedOpenIDCredential
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.github.privacydashboard.PrivacyDashboard
+import com.github.privacydashboard.utils.ViewMode
+import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.igrant.data_wallet.trust.TrustCheckMode
+import io.igrant.data_wallet.utils.DataWallet
+import io.igrant.data_wallet.utils.DeleteWalletResult
+import io.igrant.data_wallet.utils.InitializeWalletCallback
+import io.igrant.data_wallet.utils.InitializeWalletState
+import io.igrant.data_wallet.utils.MessageTypes
+import io.igrant.data_wallet.utils.SelfAttestedOpenIDCredential
+import io.igrant.data_wallet.utils.SignedMetadataMode
+import io.igrant.data_wallet.utils.WalletStatus
+import io.igrant.data_wallet.utils.WalletStatusException
+import io.igrant.data_wallet.utils.dataAgreement.DataAgreementUtils
+import io.igrant.data_wallet.utils.pushnotification.NotificationListener
 import io.igrant.data_wallet.utils.restoreCallback.RestoreCallback
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+
+private const val WALLET_SDK_VERSION = "2026.12.1"
 
 class MainActivity : FlutterFragmentActivity() {
 
     private val CHANNEL = "io.igrant.data4diabetes.channel"
     var methodChannel: MethodChannel? = null
+
+    // Wallet unit attestation settings from Developer Options, used when the wallet opens.
+    private var wuaEnabled = false
+    private var wuaBaseUrl: String? = null
+    private var wuaCloudProjectNumber: Long? = null
+    private var walletViewMode = io.igrant.data_wallet.utils.ViewMode.BottomSheet
 
 //    private val pushNotificationPermissionLauncher =
 //        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -45,8 +59,39 @@ class MainActivity : FlutterFragmentActivity() {
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         methodChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
+                "ConfigureWallet" -> {
+                    configureWallet(call)
+                    result.success(null)
+                }
                 "Wallet" -> {
-                    DataWallet.showWallet(this)
+                    try {
+                        DataWallet.showWallet(
+                            this,
+                            enableWUA = wuaEnabled,
+                            baseUrl = wuaBaseUrl,
+                            cloudProjectNumber = wuaCloudProjectNumber
+                        )
+                        result.success(null)
+                    } catch (e: IllegalArgumentException) {
+                        result.error("WALLET_NOT_CONFIGURED", e.message, null)
+                    }
+                }
+                "ArchivedDocuments" -> {
+                    DataWallet.showArchivedDocuments(this)
+                    result.success(null)
+                }
+                "CheckWalletStatus" -> {
+                    DataWallet.checkWalletStatus(this, null,
+                        onResult = { status -> result.success(walletStatusName(status)) },
+                        onError = { e: WalletStatusException -> result.success(e.reason.name) })
+                }
+                "SetLanguage" -> {
+                    val code: String? = call.argument("code")
+                    if (code != null) DataWallet.changeLanguage(this, code)
+                    result.success(null)
+                }
+                "GetSdkInfo" -> {
+                    result.success(mapOf("walletSdk" to WALLET_SDK_VERSION))
                 }
                 "Connections" -> {
                     DataWallet.showConnections(this)
@@ -87,13 +132,6 @@ class MainActivity : FlutterFragmentActivity() {
                         this
                     )
 
-                }
-                "QueryCredentials" -> {
-                    val credDefId: String? = call.argument("CredDefId")
-                    val schemaId: String? = call.argument("SchemaId")
-
-                    val data = DataWallet.queryCredentials(credDefId, schemaId)
-                    result.success(data)
                 }
                 "DataSharing" -> {
                     val apiKey: String? = call.argument("apiKey")
@@ -256,31 +294,28 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
                 "InitWallet"->{
+                    configureWallet(call)
                     initializeWallet(result)
                 }
                 "DeleteWallet"->{
                     DataWallet.deleteWallet(this) { deleteResult  ->
-                        when (deleteResult ) {
-                            is DeleteWalletResult.Success -> {
-                                DataWallet.releaseSdk()
-                                runOnUiThread {
-                                    result.success("WalletDeleted")
-                                }
-                            }
-                            is DeleteWalletResult.Error -> {
-
+                        runOnUiThread {
+                            when (deleteResult) {
+                                is DeleteWalletResult.Success -> result.success("WalletDeleted")
+                                is DeleteWalletResult.Error ->
+                                    result.error("DeleteWallet failed", deleteResult.errorMessage, null)
                             }
                         }
                     }
                 }
                 "Backup"->{
                     DataWallet.initiateBackUp(this@MainActivity)
+                    result.success(null)
                 }
                 "Restore"->{
                     DataWallet.deleteWallet(this) { deleteResult  ->
                         when (deleteResult ) {
                             is DeleteWalletResult.Success -> {
-                                DataWallet.releaseSdk()
                                 DataWallet.initiateRestore(this@MainActivity, object : RestoreCallback {
                                     override fun onRestoreSuccess() {
                                         runOnUiThread {
@@ -296,7 +331,9 @@ class MainActivity : FlutterFragmentActivity() {
                                 })
                             }
                             is DeleteWalletResult.Error -> {
-
+                                runOnUiThread {
+                                    result.error("restored failed", deleteResult.errorMessage, null)
+                                }
                             }
                         }
                     }
@@ -330,69 +367,83 @@ class MainActivity : FlutterFragmentActivity() {
                             vct = vct
                         )
                         Log.d("SelfAttested", "Credential added: $response")
-                        result.success(null)
+                        result.success(response)
                     } else {
                         result.error("INVALID_ARGUMENTS", "Arguments were null or invalid", null)
                     }
                 }
+                else -> result.notImplemented()
             }
         }
 
 
     }
 
+    /** Applies the wallet settings Dart sends with InitWallet and ConfigureWallet. */
+    private fun configureWallet(call: MethodCall) {
+        if (call.arguments == null) return
+        DataWallet.configureTrust(
+            when (call.argument<String>("trustMode")) {
+                "disabled" -> TrustCheckMode.DISABLED
+                "enforce" -> TrustCheckMode.ENFORCE
+                else -> TrustCheckMode.DISPLAY
+            }
+        )
+        DataWallet.configureSignedMetadata(
+            when (call.argument<String>("signedMetadata")) {
+                "prefer" -> SignedMetadataMode.PREFER
+                "require" -> SignedMetadataMode.REQUIRE
+                else -> SignedMetadataMode.IGNORE
+            }
+        )
+        DataWallet.configureBatchIssuance(
+            enabled = call.argument<Boolean>("batchEnabled") ?: false,
+            keyAttestation = call.argument<Boolean>("batchKeyAttestation") ?: true,
+            showCopiesLeft = call.argument<Boolean>("batchShowCopiesLeft") ?: false
+        )
+        wuaEnabled = call.argument<Boolean>("wuaEnabled") ?: false
+        wuaBaseUrl = call.argument<String>("wuaBaseUrl")?.trim()?.ifEmpty { null }
+        wuaCloudProjectNumber = call.argument<String>("wuaCloudProjectNumber")?.trim()?.toLongOrNull()
+        walletViewMode = if (call.argument<String>("viewMode") == "fullScreen")
+            io.igrant.data_wallet.utils.ViewMode.FullScreen
+        else
+            io.igrant.data_wallet.utils.ViewMode.BottomSheet
+    }
+
+    private fun walletStatusName(status: WalletStatus): String = when (status) {
+        WalletStatus.Active -> "ACTIVE"
+        is WalletStatus.UpdateApp -> "UPDATE_APP"
+        is WalletStatus.DeviceNotAccepted -> "DEVICE_NOT_ACCEPTED"
+        is WalletStatus.Revoked -> "REVOKED"
+        WalletStatus.Unavailable -> "UNAVAILABLE"
+    }
+
     private fun initializeWallet(result: MethodChannel.Result) {
+        DataWallet.setNotificationListener(object : NotificationListener {
+            override fun receivedNotification(notificationType: String, intent: Intent) {
+                if (notificationType == MessageTypes.REQUEST_WITH_PIN_ENTRY) {
+                    showLocalNotification(this@MainActivity, intent, "Please enter PIN to proceed")
+                } else if (notificationType == MessageTypes.VERIFY_REQUEST) {
+                    showLocalNotification(this@MainActivity, intent, "Verification request received")
+                }
+            }
+
+            override fun walletReadyToUse() {}
+
+            override fun pushNotificationResponse(status: Boolean) {}
+        })
+        var replied = false
         DataWallet.initializeSdk(
             this,
             object : InitializeWalletCallback {
                 override fun progressUpdate(progress: Int) {
-                    when (progress) {
-                        InitializeWalletState.INITIALIZE_WALLET_STARTED -> {
-
-                        }
-                        InitializeWalletState.INITIALIZE_WALLET_EXTERNAL_FILES_LOADED -> {
-
-                        }
-                        InitializeWalletState.POOL_CREATED -> {
-
-                        }
-                        InitializeWalletState.WALLET_OPENED -> {
-                            //  DataWalletConfigurations.registerForSubscription(this@MainActivity)
-                            DataWalletConfigurations.registerForSubscription(this@MainActivity,
-                                object : NotificationListener {
-                                    override fun receivedNotification(
-                                        notificationType: String,
-                                        intent: Intent
-                                    ) {
-                                        if (notificationType == MessageTypes.REQUEST_WITH_PIN_ENTRY) {
-                                            showLocalNotification(this@MainActivity,intent,"Please enter PIN to proceed")
-                                        } else if (notificationType == MessageTypes.VERIFY_REQUEST) {
-                                            showLocalNotification(this@MainActivity,intent,"Verification request received")
-                                        }
-
-                                    }
-
-                                    override fun walletReadyToUse() {
-                                        runOnUiThread {
-                                            result.success("walletReadyToUse")
-                                        }
-                                    }
-
-                                    override fun pushNotificationResponse(status: Boolean) {
-//                                        if (status){
-//                                            Toast.makeText(this@MainActivity, "Da", Toast.LENGTH_SHORT).show()
-//                                        }else{
-//                                            Toast.makeText(this@MainActivity, "failed", Toast.LENGTH_SHORT).show()
-//                                        }
-                                    }
-
-                                })
-                        }
+                    if (progress == InitializeWalletState.WALLET_OPENED && !replied) {
+                        replied = true
+                        runOnUiThread { result.success("walletReadyToUse") }
                     }
                 }
-            }, LedgerNetworkType.getSelectedNetwork(this),
-            viewMode = io.igrant.data_wallet.utils.ViewMode.BottomSheet,
-            isAriesEnabled = false
+            },
+            viewMode = walletViewMode
         )
     }
 
@@ -430,8 +481,20 @@ class MainActivity : FlutterFragmentActivity() {
             .setAutoCancel(true)
 
         // Show the notification
-        with(NotificationManagerCompat.from(context)) {
-            notify(notificationId, builder.build())
+        val hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasPermission) {
+            try {
+                NotificationManagerCompat.from(context).notify(notificationId, builder.build())
+            } catch (e: SecurityException) {
+                Log.e("Notification", "Notification permission denied", e)
+            }
+        } else {
+            Log.w("Notification", "POST_NOTIFICATIONS permission not granted")
         }
     }
 }

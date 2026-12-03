@@ -13,7 +13,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/values/app_colors.dart';
 import '../../../core/widget/app_bar_title.dart';
-import '../../developerOptions/views/credentials_view.dart';
 import '../../services/views/services_view.dart';
 import '/app/core/base/base_view.dart';
 import '/app/core/widget/custom_app_bar.dart';
@@ -78,6 +77,8 @@ class SettingsView extends BaseView<SettingsController> {
             _myConnectionsWidget(),
             const Divider(),
             _mySharedDataWidget(),
+            const Divider(),
+            _archivedDocumentsWidget(),
             const Divider(),
             _preferenceWidget(),
             const Divider(),
@@ -247,6 +248,26 @@ class SettingsView extends BaseView<SettingsController> {
     );
   }
 
+  Widget _archivedDocumentsWidget() {
+    return ListTile(
+      dense: true,
+      visualDensity: const VisualDensity(horizontal: 0, vertical: -3),
+      title: Text(
+        controller.appLocalization.settingsArchivedDocuments,
+        style: const TextStyle(
+          fontSize: 14,
+        ),
+      ),
+      trailing: const Icon(
+        Icons.arrow_forward_ios,
+        size: 15.0,
+      ),
+      onTap: () {
+        _settingsController.platform.invokeMethod('ArchivedDocuments');
+      },
+    );
+  }
+
   Widget _preferenceWidget() {
     return ListTile(
       dense: true,
@@ -282,11 +303,7 @@ class SettingsView extends BaseView<SettingsController> {
   Widget _igrantLogo() {
     _settingsController.packageInfo();
 
-    return GestureDetector(
-      onLongPress: (){
-        Get.to(CredentailsView());
-      },
-      child: Column(
+    return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Image.asset(
@@ -302,15 +319,21 @@ class SettingsView extends BaseView<SettingsController> {
                 child: Text(appLocalization.settingsPrivacyPolicy,
                     style: const TextStyle(fontSize: 14)),
               )),
-          Text("v " +
-              _settingsController.ver.value +
-              " - " +
-              _settingsController.build.value),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _settingsController.onVersionTapped,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              child: Text("v " +
+                  _settingsController.ver.value +
+                  " - " +
+                  _settingsController.build.value),
+            ),
+          ),
           const SizedBox(
             height: 10,
           ),
         ],
-      ),
     );
   }
 
