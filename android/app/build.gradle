@@ -10,6 +10,10 @@ import java.util.regex.Pattern
 
 def localProperties = loadPropertiesFile('local.properties')
 def keystoreProperties = loadPropertiesFile('key.properties')
+// Play Integrity project number for wallet unit attestation: android/wallet.properties
+// (wua.cloudProjectNumber, never committed) or the WUA_CLOUD_PROJECT_NUMBER environment variable.
+def walletProperties = loadPropertiesFile('wallet.properties')
+def wuaCloudProjectNumber = walletProperties.getProperty('wua.cloudProjectNumber') ?: System.getenv('WUA_CLOUD_PROJECT_NUMBER') ?: ''
 
 def flutterRoot = localProperties.getProperty('flutter.sdk')
 if (flutterRoot == null) {
@@ -78,6 +82,7 @@ android {
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+        buildConfigField "String", "WUA_CLOUD_PROJECT_NUMBER", "\"${wuaCloudProjectNumber.trim()}\""
     }
 
     lintOptions {
@@ -153,5 +158,4 @@ dependencies {
     implementation 'com.github.L3-iGrant:privacy-dashboard-android:2026.4.2'
 
     implementation platform('com.google.firebase:firebase-bom:33.5.1')
-    implementation 'com.google.firebase:firebase-dynamic-links-ktx:22.1.0'
 }

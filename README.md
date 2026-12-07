@@ -51,7 +51,12 @@ The Android SDK is downloaded from GitHub Packages, which needs a personal acces
    gpr.key=<your token>
    ```
    The file is ignored by git. On a build server, set the `GPR_USER` and `GPR_API_KEY` environment variables instead.
-3. Run the app:
+3. For wallet unit attestation with Play Integrity, create `android/wallet.properties` with the Google Cloud project number of the app:
+   ```
+   wua.cloudProjectNumber=<project number>
+   ```
+   The file is ignored by git. On a build server, set the `WUA_CLOUD_PROJECT_NUMBER` environment variable instead. Without it, the wallet requests attestation without a Play Integrity token. Developer Options can override the number.
+4. Run the app:
    ```
    flutter run --flavor dev -t lib/main_dev.dart
    ```
