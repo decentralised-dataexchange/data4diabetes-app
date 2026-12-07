@@ -7,6 +7,18 @@
         android:label="Data4Diabetes"
         android:icon="@mipmap/ic_launcher"
         android:dataExtractionRules="@xml/data_extraction_rules">
+        <!-- The issuer sends the user back here after signing in in the browser
+             (DataWallet.configureSignInRedirect in MainActivity). -->
+        <activity
+            android:name="io.igrant.data_wallet.uihost.activity.InitializeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="data4diabetes-wallet" android:host="callback" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"

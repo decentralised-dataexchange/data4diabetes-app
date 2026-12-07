@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:Data4Diabetes/app/core/wallet/wallet_settings.dart';
 import 'package:Data4Diabetes/app/data/local/preference/preference_manager_impl.dart';
 import 'package:Data4Diabetes/app/data/model/verifyOTP/VerifyOtpRequest.dart';
 import 'package:Data4Diabetes/app/data/model/verifyOTP/VerifyOtpResponse.dart';
@@ -112,8 +113,8 @@ class OtpController extends BaseController {
       hideLoading();
       verifyOtpController.clear();
 
-      // 4. Initialize wallet and continue
-      platform.invokeMethod('InitWallet');
+      // 4. Initialize wallet with the Developer Options settings and continue
+      WalletSettings.initWallet();
       Get.to(RestoreView());
     } catch (e, st) {
       debugPrint('Post-login setup failed: $e\n$st');

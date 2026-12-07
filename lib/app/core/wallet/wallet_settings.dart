@@ -30,9 +30,9 @@ class WalletSettings {
   String viewMode;
 
   WalletSettings({
-    this.trustMode = 'display',
-    this.signedMetadata = 'ignore',
-    this.batchEnabled = false,
+    this.trustMode = 'enforce',
+    this.signedMetadata = 'prefer',
+    this.batchEnabled = true,
     this.batchKeyAttestation = true,
     this.batchShowCopiesLeft = false,
     this.wuaEnabled = true,

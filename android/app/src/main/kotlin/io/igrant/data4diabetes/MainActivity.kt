@@ -34,7 +34,11 @@ import io.igrant.data_wallet.utils.restoreCallback.RestoreCallback
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
-private const val WALLET_SDK_VERSION = "2026.12.1"
+private const val WALLET_SDK_VERSION = "2026.12.2"
+
+// Sign-in redirect for authorization code offers, registered for the SDK's
+// InitializeActivity in AndroidManifest.xml. Same value as on iOS.
+private const val SIGN_IN_REDIRECT_URI = "data4diabetes-wallet://callback"
 
 class MainActivity : FlutterFragmentActivity() {
 
@@ -215,6 +219,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val name: String? = call.argument("name")
                     val phone: String? = call.argument("phone")
                     val fcmToken: String? = call.argument("fcmToken")
+                    DataWallet.updatePushToken(fcmToken)
                     val deviceType: String? = call.argument("deviceType")
                     var data: String? = null
                     GlobalScope.launch {
@@ -268,6 +273,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val name: String? = call.argument("name")
                     val phone: String? = call.argument("phone")
                     val fcmToken: String? = call.argument("fcmToken")
+                    DataWallet.updatePushToken(fcmToken)
                     val deviceType: String? = call.argument("deviceType")
                     var data: String? = null
                     GlobalScope.launch {
@@ -381,23 +387,24 @@ class MainActivity : FlutterFragmentActivity() {
 
     /** Applies the wallet settings Dart sends with InitWallet and ConfigureWallet. */
     private fun configureWallet(call: MethodCall) {
+        DataWallet.configureSignInRedirect(SIGN_IN_REDIRECT_URI)
         if (call.arguments == null) return
         DataWallet.configureTrust(
             when (call.argument<String>("trustMode")) {
                 "disabled" -> TrustCheckMode.DISABLED
-                "enforce" -> TrustCheckMode.ENFORCE
-                else -> TrustCheckMode.DISPLAY
+                "display" -> TrustCheckMode.DISPLAY
+                else -> TrustCheckMode.ENFORCE
             }
         )
         DataWallet.configureSignedMetadata(
             when (call.argument<String>("signedMetadata")) {
-                "prefer" -> SignedMetadataMode.PREFER
+                "ignore" -> SignedMetadataMode.IGNORE
                 "require" -> SignedMetadataMode.REQUIRE
-                else -> SignedMetadataMode.IGNORE
+                else -> SignedMetadataMode.PREFER
             }
         )
         DataWallet.configureBatchIssuance(
-            enabled = call.argument<Boolean>("batchEnabled") ?: false,
+            enabled = call.argument<Boolean>("batchEnabled") ?: true,
             keyAttestation = call.argument<Boolean>("batchKeyAttestation") ?: true,
             showCopiesLeft = call.argument<Boolean>("batchShowCopiesLeft") ?: false
         )

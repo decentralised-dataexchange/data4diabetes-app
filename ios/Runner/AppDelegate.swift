@@ -5,7 +5,11 @@ import data_wallet_ios_sdk
 import SwiftMessages
 import Firebase
 
-private let walletSdkVersion = "2026.12.1"
+private let walletSdkVersion = "2026.12.2"
+// Sign-in redirect for authorization code offers. The scheme is registered under
+// CFBundleURLTypes in Info-Debug.plist and Info-Release.plist.
+private let signInRedirectScheme = "data4diabetes-wallet"
+private let signInRedirectURI = "\(signInRedirectScheme)://callback"
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, MessagingDelegate {
@@ -19,6 +23,20 @@ private let walletSdkVersion = "2026.12.1"
                        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken
       }
+
+    // The issuer sends the user back here after signing in in the browser.
+    override func application(_ app: UIApplication, open url: URL,
+                              options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        if url.scheme?.lowercased() == signInRedirectScheme {
+            DataWallet.shared.processDeepLink(url.absoluteString)
+            return true
+        }
+        return super.application(app, open: url, options: options)
+    }
+
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        DataWallet.shared.updatePushToken(fcmToken)
+    }
     
     override func application(
         _ application: UIApplication,
@@ -292,7 +310,7 @@ private let walletSdkVersion = "2026.12.1"
                 var data: String? = nil
                 let arguments = call.arguments as? [String: Any]
                 
-                AriesMobileAgent.shared.handlePushNotification(data: arguments ?? [:] ){ type, continueFlow in
+                DataWallet.shared.handlePushNotification(data: arguments ?? [:]) { type, continueFlow in
                     DispatchQueue.main.async {
                         if type == .PinEntryDuringIssuance {
                             let success = MessageView.viewFromNib(layout: .messageView)
@@ -377,19 +395,20 @@ private let walletSdkVersion = "2026.12.1"
 
     /// Applies the wallet settings Dart sends with InitWallet and ConfigureWallet.
     private func configureWallet(_ arguments: [String: Any]?) {
+        DataWallet.shared.configureSignInRedirect(signInRedirectURI)
         guard let arguments else { return }
         switch arguments["trustMode"] as? String {
         case "disabled": DataWallet.shared.configureTrust(.disabled)
-        case "enforce": DataWallet.shared.configureTrust(.enforce)
-        default: DataWallet.shared.configureTrust(.display)
+        case "display": DataWallet.shared.configureTrust(.display)
+        default: DataWallet.shared.configureTrust(.enforce)
         }
         switch arguments["signedMetadata"] as? String {
-        case "prefer": DataWallet.shared.configureSignedMetadata(.prefer)
+        case "ignore": DataWallet.shared.configureSignedMetadata(.ignore)
         case "require": DataWallet.shared.configureSignedMetadata(.require)
-        default: DataWallet.shared.configureSignedMetadata(.ignore)
+        default: DataWallet.shared.configureSignedMetadata(.prefer)
         }
         DataWallet.shared.configureBatchIssuance(
-            enabled: arguments["batchEnabled"] as? Bool ?? false,
+            enabled: arguments["batchEnabled"] as? Bool ?? true,
             keyAttestation: arguments["batchKeyAttestation"] as? Bool ?? true,
             showCopiesLeft: arguments["batchShowCopiesLeft"] as? Bool ?? false)
         wuaEnabled = arguments["wuaEnabled"] as? Bool ?? false

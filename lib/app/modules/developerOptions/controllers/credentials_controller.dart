@@ -17,10 +17,10 @@ import '../views/privacy_dashboard_credential_view.dart';
 class CredentialsController extends BaseController {
   final platform = const MethodChannel('io.igrant.data4diabetes.channel');
 
-  final trustMode = 'display'.obs;
-  final signedMetadata = 'ignore'.obs;
+  final trustMode = 'enforce'.obs;
+  final signedMetadata = 'prefer'.obs;
   final viewMode = 'bottomSheet'.obs;
-  final batchEnabled = false.obs;
+  final batchEnabled = true.obs;
   final batchKeyAttestation = true.obs;
   final batchShowCopiesLeft = false.obs;
   final wuaEnabled = true.obs;

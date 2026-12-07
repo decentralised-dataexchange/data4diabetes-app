@@ -121,6 +121,11 @@ android {
         resources {
             excludes += ['META-INF/LICENSE', 'META-INF/NOTICE', 'META-INF/DEPENDENCIES', 'META-INF/LICENSE.txt', 'META-INF/license.txt', 'META-INF/NOTICE.txt', 'META-INF/notice.txt', 'META-INF/ASL2.0']
         }
+        // The Data Wallet SDK still ships these C++ runtimes from its Indy days. Nothing loads
+        // them, and libc++_shared.so is 4 KB aligned, which fails Play's 16 KB page size check.
+        jniLibs {
+            excludes += ['**/libc++_shared.so', '**/libgnustl_shared.so']
+        }
     }
 
     compileOptions {
