@@ -1,3 +1,4 @@
+import 'package:Data4Diabetes/app/core/wallet/wallet_settings.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -104,7 +105,7 @@ class PrivacyDashboardCredentialController extends BaseController {
                 Set<String> keys = _prefs.getKeys();
 
                 for (String key in keys) {
-                  if (key != 'languageCode') {
+                  if (!WalletSettings.isKeptOnLogout(key)) {
                     await _prefs.remove(key);
                   }
                 }

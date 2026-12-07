@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wallet's key stays on the phone, so the wallet is kept out of cloud backups and
+     device transfers; a new phone restores a Data Wallet backup instead. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="wallet.db" />
+        <exclude domain="file" path="wallet.db-wal" />
+        <exclude domain="file" path="wallet.db-shm" />
+        <exclude domain="file" path="wallet.db-journal" />
+        <exclude domain="file" path="wallet.db.encrypting" />
+        <exclude domain="sharedpref" path="io.igrant.walletstore.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="wallet.db" />
+        <exclude domain="file" path="wallet.db-wal" />
+        <exclude domain="file" path="wallet.db-shm" />
+        <exclude domain="file" path="wallet.db-journal" />
+        <exclude domain="file" path="wallet.db.encrypting" />
+        <exclude domain="sharedpref" path="io.igrant.walletstore.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -29,9 +29,6 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 source 'https://cdn.cocoapods.org/'
-source 'https://github.com/hyperledger/indy-sdk.git'
-source 'https://github.com/L3-iGrant/covid19-global-sdk-iOS-specs.git'
-source 'https://github.com/portto/secp256k1.swift'
 
 target 'Runner' do
 #  use_frameworks!

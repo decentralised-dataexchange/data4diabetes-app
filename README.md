@@ -14,6 +14,8 @@
 
 <p align="center">
   <a href="#about">About</a> •
+  <a href="#getting-started">Getting started</a> •
+  <a href="#developer-options">Developer Options</a> •
   <a href="#release-status">Release status</a> •
   <a href="#contributing">Contributing</a> •
   <a href="#licensing">Licensing</a>
@@ -25,13 +27,84 @@ This repository contains a reference implementation of a diabetes application in
 
 The app is written in Flutter and is released towards android and iOS and will be used as reference app towards demonstrating digital wallet, privacy dashboard and solid pod integrations to any third party app within a health dataspace. 
 
+## Getting started
+
+### Requirements
+
+| | Version |
+|---|---|
+| Flutter | 3.47 or later |
+| Android | Android Studio, JDK 17, minimum Android 9 (API 28), target API 36 |
+| iOS | Xcode with CocoaPods, minimum iOS 16.6, a device (the simulator is not supported) |
+| Data Wallet SDK | 2026.12.2 on Android and iOS |
+
+The Data Wallet SDKs are private. Ask an L3-iGrant organisation owner for read access to `data-wallet-sdk-android`, `android-stack-view`, `qr-code-scanner-android` and `data-wallet-sdk-ios`.
+
+### Android
+
+The Android SDK is downloaded from GitHub Packages, which needs a personal access token.
+
+1. On GitHub, open Settings > Developer settings > Personal access tokens > Tokens (classic) and generate a token with only the `read:packages` scope. Fine-grained tokens do not work with GitHub Packages for Maven. If the organisation uses SSO, authorise the token for L3-iGrant.
+2. Create `android/github.properties`:
+   ```
+   gpr.usr=<your GitHub username>
+   gpr.key=<your token>
+   ```
+   The file is ignored by git. On a build server, set the `GPR_USER` and `GPR_API_KEY` environment variables instead.
+3. Run the app:
+   ```
+   flutter run --flavor dev -t lib/main_dev.dart
+   ```
+
+### iOS
+
+The iOS SDK is a Swift package that Xcode downloads from GitHub with your saved GitHub login.
+
+1. If this Mac has no GitHub login with access to the SDK, create a fine-grained token for L3-iGrant with access to `data-wallet-sdk-ios` only and the Contents: Read-only permission. Save it in the keychain by cloning the repository once and entering the token as the password:
+   ```
+   git clone https://github.com/L3-iGrant/data-wallet-sdk-ios /tmp/sdk-check && rm -rf /tmp/sdk-check
+   ```
+2. Sign in to Xcode with an Apple ID that is a member of the development team, and turn on Developer Mode on the iPhone.
+3. Run the app:
+   ```
+   FLUTTER_XCODE_SWIFT_ENABLE_EXPLICIT_MODULES=NO flutter run --flavor dev -t lib/main_dev.dart
+   ```
+   The variable works around a missing dependency in Privacy Dashboard iOS ([privacy-dashboard-ios#27](https://github.com/L3-iGrant/privacy-dashboard-ios/issues/27)).
+
+### Builds
+
+| Flavour | Entry point |
+|---|---|
+| dev | `lib/main_dev.dart` |
+| prod | `lib/main_prod.dart` |
+
+For the Play Store, build an app bundle with `flutter build appbundle --flavor prod -t lib/main_prod.dart`. Every native library in the bundle is 16 KB aligned, as Google Play requires.
+
+### Sign-in redirect
+
+When an issuer asks the user to sign in, the issuer returns the user to the app on `data4diabetes-wallet://callback`, on both Android and iOS. Issuers that allow-list redirect URIs must allow this one.
+
+## Developer Options
+
+Tap the version in Settings five times to open Developer Options. The settings are kept across app starts and logout.
+
+| Setting | Default |
+|---|---|
+| Trust check | Enforce |
+| Signed issuer metadata | Prefer |
+| Batch issuance | On, with key attestation |
+| Wallet unit attestation | On, staging wallet provider |
+| Wallet screens | Bottom sheet |
+
+Developer Options can also open, back up and delete the wallet, check the wallet status with the wallet provider, and reset the settings to their defaults.
+
 ## Release status 
 
 First release done (15-Nov-2023). All subsequent releases can be found [here](https://github.com/decentralised-dataexchange/data4diabetes-app/releases).
 
 ## Contributing
 
-Feel free to improve the plugin and send us a pull request. If you found any problems, please create an issue in this repo.
+Feel free to improve the app and send us a pull request. If you found any problems, please create an issue in this repo.
 
 ## Licensing
 Copyright (c) 2026 iGrant Technologies AB (iGrant.io), Sweden

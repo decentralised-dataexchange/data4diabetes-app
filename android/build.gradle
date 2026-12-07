@@ -1,60 +1,53 @@
 buildscript {
-    ext.kotlin_version = '2.2.0'
+    ext.kotlin_version = '2.2.20'
     repositories {
-        maven {
-            name = "GitHubPackages"
-            url "https://maven.pkg.github.com/L3-iGrant/ama-android-sdk"
-            credentials {
-                username = "L3-iGrant"
-                password = "xxxxxxxxxxxxxxxx"
-            }
-        }
         google()
         mavenCentral()
-        jcenter()
-        maven { url 'https://storage.googleapis.com/download.flutter.io' }
-        maven { url "https://jitpack.io" }
-//        maven { uri 'https://repo.danubetech.com/repository/maven-releases'}
-//        maven { url 'https://repo.sovrin.org/repository/maven-public'}
-
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.9.1'
+        classpath 'com.android.tools.build:gradle:8.11.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath 'com.google.gms:google-services:4.4.2'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'
     }
 }
 
+// GitHub Packages credentials: android/github.properties (gpr.usr, gpr.key, never committed)
+// or the GPR_USER and GPR_API_KEY environment variables.
+def githubProperties = new Properties()
+def githubPropertiesFile = rootProject.file('github.properties')
+if (githubPropertiesFile.exists()) {
+    githubPropertiesFile.withInputStream { githubProperties.load(it) }
+}
+def gprUser = githubProperties['gpr.usr'] ?: System.getenv('GPR_USER')
+def gprKey = githubProperties['gpr.key'] ?: System.getenv('GPR_API_KEY')
+
 allprojects {
     repositories {
-        maven {
-            name = "GitHubPackages"
-            url "https://maven.pkg.github.com/L3-iGrant/ama-android-sdk"
-            credentials {
-                username = "L3-iGrant"
-                password = "xxxxxxxxxxxxxxxxx"
-            }
-        }
         google()
         mavenCentral()
-        jcenter()
-        maven { url 'https://igrant.io/java-packages'}
-
+        ['data-wallet-sdk-android', 'android-stack-view', 'qr-code-scanner-android'].each { repo ->
+            maven {
+                name = "GitHubPackages-$repo"
+                url = uri("https://maven.pkg.github.com/L3-iGrant/$repo")
+                credentials {
+                    username = gprUser
+                    password = gprKey
+                }
+            }
+        }
         maven { url 'https://storage.googleapis.com/download.flutter.io' }
-        maven { url "https://jitpack.io" }
-//        maven { uri 'https://repo.danubetech.com/repository/maven-releases'}
-
+        maven { url 'https://jitpack.io' }
     }
 }
 
-rootProject.buildDir = '../build'
+rootProject.layout.buildDirectory.value(rootProject.layout.projectDirectory.dir('../build'))
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.layout.buildDirectory.value(rootProject.layout.buildDirectory.dir(project.name))
     project.evaluationDependsOn(':app')
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }

@@ -206,6 +206,12 @@ abstract class AppLocalizations {
   /// **'My Shared Data'**
   String get settingsMySharedData;
 
+  /// No description provided for @settingsArchivedDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived Documents'**
+  String get settingsArchivedDocuments;
+
   /// No description provided for @settingsPrivacyDashboard.
   ///
   /// In en, this message translates to:

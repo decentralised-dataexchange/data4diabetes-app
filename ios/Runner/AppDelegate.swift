@@ -1,17 +1,42 @@
 import UIKit
 import Flutter
 import PrivacyDashboardiOS
-import ama_ios_sdk
+import data_wallet_ios_sdk
 import SwiftMessages
 import Firebase
 
+private let walletSdkVersion = "2026.12.2"
+// Sign-in redirect for authorization code offers. The scheme is registered under
+// CFBundleURLTypes in Info-Debug.plist and Info-Release.plist.
+private let signInRedirectScheme = "data4diabetes-wallet"
+private let signInRedirectURI = "\(signInRedirectScheme)://callback"
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, MessagingDelegate {
+
+    // Wallet unit attestation settings from Developer Options, used when the wallet opens.
+    private var wuaEnabled = false
+    private var wuaBaseURL: String?
+    private var walletViewMode: data_wallet_ios_sdk.ViewMode = .BottomSheet
     
     override func application(_ application: UIApplication,
                        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken
       }
+
+    // The issuer sends the user back here after signing in in the browser.
+    override func application(_ app: UIApplication, open url: URL,
+                              options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        if url.scheme?.lowercased() == signInRedirectScheme {
+            DataWallet.shared.processDeepLink(url.absoluteString)
+            return true
+        }
+        return super.application(app, open: url, options: options)
+    }
+
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        DataWallet.shared.updatePushToken(fcmToken)
+    }
     
     override func application(
         _ application: UIApplication,
@@ -31,13 +56,34 @@ import Firebase
             (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
             switch call.method{
             case "InitWallet":
-                AriesMobileAgent.shared.configureWallet(delegate: self, viewMode: ViewMode.BottomSheet) { success in
-                    debugPrint("Wallet configured --- \(success ?? false)")
+                self.configureWallet(call.arguments as? [String: Any])
+                // configureWallet(delegate:) is deprecated, but it is the only way to set the
+                // delegate that gets the SDK's "credential added" messages.
+                AriesMobileAgent.shared.configureWallet(delegate: self, viewMode: self.walletViewMode) { success in
+                    result(success == true ? "walletReadyToUse" : FlutterError(code: "InitWallet failed", message: nil, details: nil))
                 }
+            case "ConfigureWallet":
+                self.configureWallet(call.arguments as? [String: Any])
+                result(nil)
             case "DeleteWallet":
-                AriesMobileAgent.shared.deleteWallet(completion: { success in
-                    debugPrint("Wallet deleted --- \(success ?? false)")
-                })
+                DataWallet.shared.deleteWallet { deleteResult in
+                    switch deleteResult {
+                    case .success: result("WalletDeleted")
+                    case .error(let message): result(FlutterError(code: "DeleteWallet failed", message: message, details: nil))
+                    }
+                }
+            case "ArchivedDocuments":
+                DataWallet.shared.showArchivedDocuments()
+                result(nil)
+            case "CheckWalletStatus":
+                DataWallet.shared.checkWalletStatus { statusResult in
+                    switch statusResult {
+                    case .success(let status): result(Self.walletStatusName(status))
+                    case .failure(let error): result(error == .notConfigured ? "NOT_CONFIGURED" : "NO_WALLET_UNIT_ATTESTATION")
+                    }
+                }
+            case "GetSdkInfo":
+                result(["walletSdk": walletSdkVersion])
             case "Preferences":
                 let arguments = call.arguments as? [String: Any]
                 let apiKey = arguments?["ApiKey"] as? String
@@ -59,13 +105,18 @@ import Firebase
                     }, viewMode: .bottomSheet)
                 break
             case "Wallet":
-                AriesMobileAgent.shared.showDataWalletHomeViewController(showBackButton: true)
+                do {
+                    try DataWallet.shared.showWallet(enableWUA: self.wuaEnabled, baseURL: self.wuaBaseURL)
+                    result(nil)
+                } catch {
+                    result(FlutterError(code: "WALLET_NOT_CONFIGURED", message: error.localizedDescription, details: nil))
+                }
             case "Connections":
-                AriesMobileAgent.shared.showDataWalletConnectionsViewController()
+                DataWallet.shared.showConnections()
             case "MySharedData":
-                AriesMobileAgent.shared.showDataWalletShareDataHistoryViewController()
+                DataWallet.shared.showMySharedData()
             case "Notifications":
-                AriesMobileAgent.shared.showDataWalletNofificationViewController()
+                DataWallet.shared.showNotifications()
             case "DataAgreementPolicy":
                 guard let arguments = call.arguments as? [String: Any],
                       let apiKey = arguments["ApiKey"] as? String,
@@ -74,27 +125,17 @@ import Firebase
                     result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
                     return
                 }
-                AriesMobileAgent.shared.showDataAgreementScreen(dataAgreementID: dataAgreementId, apiKey: apiKey, orgId: orgId)
-            case "QueryCredentials":
-                guard let arguments = call.arguments as? [String: Any]else {
-                    result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
-                    return
-                }
-                let CredDefId = arguments["CredDefId"] as? String ?? ""
-                let SchemaId = arguments["SchemaId"] as? String ?? ""
-                Task{
-                    let queryResult = await AriesMobileAgent.shared.queryCredentials(CredDefId: CredDefId, SchemaId: SchemaId)
-                    result(queryResult)
-                }
+                DataWallet.shared.showDataAgreementScreen(dataAgreementID: dataAgreementId, apiKey: apiKey, orgId: orgId)
             case "SetLanguage":
                 guard let arguments = call.arguments as? [String: Any],
                       let code = arguments["code"] as? String else {
                     result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
                     return
                 }
-                AriesMobileAgent.shared.changeSDKLanguage(languageCode: code)
+                DataWallet.shared.changeLanguage(languageCode: code)
+                result(nil)
             case "SharedData":
-                AriesMobileAgent.shared.showDataWalletScannerViewController()
+                DataWallet.shared.openShareData()
             case "DataSharing":
                     let arguments = call.arguments as? [String: Any]
                     let apiKey = arguments?["apiKey"] as? String
@@ -218,7 +259,8 @@ import Firebase
                                                         email: "",
                                                         phone: phone ?? "",
                                                         pushNotificationToken: fcmToken ?? "",
-                                                        deviceType: deviceType ?? "") { success, resultVal in
+                                                        deviceType: deviceType ?? "",
+                                                        externalID: nil) { success, resultVal in
                       if success {
                         if let jsonData = try? JSONSerialization.data(withJSONObject: resultVal, options: .prettyPrinted),
                           let theJSONText = String(data: jsonData, encoding: String.Encoding.ascii) {
@@ -268,7 +310,7 @@ import Firebase
                 var data: String? = nil
                 let arguments = call.arguments as? [String: Any]
                 
-                AriesMobileAgent.shared.handlePushNotification(data: arguments ?? [:] ){ type, continueFlow in
+                DataWallet.shared.handlePushNotification(data: arguments ?? [:]) { type, continueFlow in
                     DispatchQueue.main.async {
                         if type == .PinEntryDuringIssuance {
                             let success = MessageView.viewFromNib(layout: .messageView)
@@ -319,8 +361,10 @@ import Firebase
                 Task {
                     do {
                         let id = try await SelfAttestedOpenIDCredential().add(title: title, description: description, attributes: attributesArray, connectionName: connectionName, connectionLocation: location, vct: vct, logo: "https://storage.googleapis.com/igrant-api-images/data4diabetes_final.jpeg")
+                        result(id)
                     } catch {
                         debugPrint(error)
+                        result(FlutterError(code: "SELF_ATTESTED_FAILED", message: error.localizedDescription, details: nil))
                     }
                 }
                     
@@ -334,26 +378,72 @@ import Firebase
                       debugPrint(error)
                     }
             case "Backup":
-                  AriesMobileAgent.shared.initiateBackup()
+                DataWallet.shared.initiateBackUp()
+                result(nil)
             case "Restore":
-                 AriesMobileAgent.shared.deleteWallet(completion: { success in
-                    if success ?? false {
-                        AriesMobileAgent.shared.initiateRestore() { success in
-                            result("restored")
-                        }
-                    }
-                 })
-            case "Restore":
-                 AriesMobileAgent.shared.deleteWallet(completion: { success in
-                    if success ?? false {
-                        result("WalletDeleted")
-                    }
-                 })
-            default: break
+                DataWallet.shared.deleteWallet { _ in
+                    DataWallet.shared.initiateRestore(viewMode: self.walletViewMode,
+                                                      callback: FlutterRestoreCallback(result: result))
+                }
+            default:
+                result(FlutterMethodNotImplemented)
             }
         })
 
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    /// Applies the wallet settings Dart sends with InitWallet and ConfigureWallet.
+    private func configureWallet(_ arguments: [String: Any]?) {
+        DataWallet.shared.configureSignInRedirect(signInRedirectURI)
+        guard let arguments else { return }
+        switch arguments["trustMode"] as? String {
+        case "disabled": DataWallet.shared.configureTrust(.disabled)
+        case "display": DataWallet.shared.configureTrust(.display)
+        default: DataWallet.shared.configureTrust(.enforce)
+        }
+        switch arguments["signedMetadata"] as? String {
+        case "ignore": DataWallet.shared.configureSignedMetadata(.ignore)
+        case "require": DataWallet.shared.configureSignedMetadata(.require)
+        default: DataWallet.shared.configureSignedMetadata(.prefer)
+        }
+        DataWallet.shared.configureBatchIssuance(
+            enabled: arguments["batchEnabled"] as? Bool ?? true,
+            keyAttestation: arguments["batchKeyAttestation"] as? Bool ?? true,
+            showCopiesLeft: arguments["batchShowCopiesLeft"] as? Bool ?? false)
+        wuaEnabled = arguments["wuaEnabled"] as? Bool ?? false
+        let url = (arguments["wuaBaseUrl"] as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+        wuaBaseURL = url.isEmpty ? nil : url
+        walletViewMode = (arguments["viewMode"] as? String) == "fullScreen" ? .FullScreen : .BottomSheet
+    }
+
+    private static func walletStatusName(_ status: WalletStatus) -> String {
+        switch status {
+        case .active: return "ACTIVE"
+        case .updateApp: return "UPDATE_APP"
+        case .deviceNotAccepted: return "DEVICE_NOT_ACCEPTED"
+        case .revoked: return "REVOKED"
+        case .unavailable: return "UNAVAILABLE"
+        }
+    }
+}
+
+/// Answers the Flutter Restore call once the SDK's restore flow closes.
+final class FlutterRestoreCallback: RestoreCallback {
+    private var result: FlutterResult?
+
+    init(result: @escaping FlutterResult) {
+        self.result = result
+    }
+
+    func onRestoreSuccess() {
+        result?("restored")
+        result = nil
+    }
+
+    func onRestoreFailed(error: String) {
+        result?(FlutterError(code: "restored failed", message: error, details: nil))
+        result = nil
     }
 }
 
@@ -388,7 +478,7 @@ extension AppDelegate: AriesMobileAgentDelegate{
                     }
                     SwiftMessages.hide(animated: false)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                        AriesMobileAgent.shared.showNotificationDetails()
+                        DataWallet.shared.showNotifications()
                     })
                 }
             }

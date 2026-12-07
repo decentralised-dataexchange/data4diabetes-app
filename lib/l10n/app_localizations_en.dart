@@ -63,6 +63,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMySharedData => 'My Shared Data';
 
   @override
+  String get settingsArchivedDocuments => 'Archived Documents';
+
+  @override
   String get settingsPrivacyDashboard => 'My Privacy Dashboard';
 
   @override

@@ -16,15 +16,8 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
-		BE62738E2E97F80700527641 /* ama-ios-sdk in Frameworks */ = {isa = PBXBuildFile; productRef = BE62738D2E97F80700527641 /* ama-ios-sdk */; };
-		BEA0AE792E991BF700881166 /* PrivacyDashboardiOS in Frameworks */ = {isa = PBXBuildFile; productRef = BEA0AE782E991BF700881166 /* PrivacyDashboardiOS */; };
-		BEA0AE7C2E991C7B00881166 /* ama-ios-sdk in Frameworks */ = {isa = PBXBuildFile; productRef = BEA0AE7B2E991C7B00881166 /* ama-ios-sdk */; };
-		BEE12F492E97FAD800087DD3 /* ama-ios-sdk in Frameworks */ = {isa = PBXBuildFile; productRef = BEE12F482E97FAD800087DD3 /* ama-ios-sdk */; };
 		BEE18F0E2EA018E100F06EF4 /* PrivacyDashboardiOS in Frameworks */ = {isa = PBXBuildFile; productRef = BEE18F0D2EA018E100F06EF4 /* PrivacyDashboardiOS */; };
-		BEE18F112EA0197000F06EF4 /* ama-ios-sdk in Frameworks */ = {isa = PBXBuildFile; productRef = BEE18F102EA0197000F06EF4 /* ama-ios-sdk */; };
-		BEE18F142EA09F0500F06EF4 /* ama-ios-sdk in Frameworks */ = {isa = PBXBuildFile; productRef = BEE18F132EA09F0500F06EF4 /* ama-ios-sdk */; };
-		BEF755822E9E6E8B00ACF443 /* PrivacyDashboardiOS in Frameworks */ = {isa = PBXBuildFile; productRef = BEF755812E9E6E8B00ACF443 /* PrivacyDashboardiOS */; };
-		BEFA49832E9FB1C300FA0584 /* LibIndy in Frameworks */ = {isa = PBXBuildFile; productRef = BEFA49822E9FB1C300FA0584 /* LibIndy */; };
+		BEE18F142EA09F0500F06EF4 /* data-wallet-ios-sdk in Frameworks */ = {isa = PBXBuildFile; productRef = BEE18F132EA09F0500F06EF4 /* data-wallet-ios-sdk */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -76,15 +69,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BEFA49832E9FB1C300FA0584 /* LibIndy in Frameworks */,
-				BEA0AE7C2E991C7B00881166 /* ama-ios-sdk in Frameworks */,
-				BEA0AE792E991BF700881166 /* PrivacyDashboardiOS in Frameworks */,
-				BE62738E2E97F80700527641 /* ama-ios-sdk in Frameworks */,
 				BEE18F0E2EA018E100F06EF4 /* PrivacyDashboardiOS in Frameworks */,
-				BEE18F142EA09F0500F06EF4 /* ama-ios-sdk in Frameworks */,
-				BEE18F112EA0197000F06EF4 /* ama-ios-sdk in Frameworks */,
-				BEE12F492E97FAD800087DD3 /* ama-ios-sdk in Frameworks */,
-				BEF755822E9E6E8B00ACF443 /* PrivacyDashboardiOS in Frameworks */,
+				BEE18F142EA09F0500F06EF4 /* data-wallet-ios-sdk in Frameworks */,
 				00B46E5AC663705F96053BD6 /* libPods-Runner.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -390,7 +376,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -410,9 +396,14 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -474,7 +465,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -524,7 +515,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -546,9 +537,14 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-$(CONFIGURATION).plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -574,9 +570,14 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Release.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -638,7 +639,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -657,10 +658,15 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
-				FLUTTER_TARGET = "/Users/mohamedrebink/Documents/Rebin's Workspace/iGrant/Flutter/Data4Diabetics/lib/main_dev.dart";
+				FLUTTER_TARGET = lib/main_dev.dart;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -723,7 +729,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -742,10 +748,15 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
-				FLUTTER_TARGET = "/Users/mohamedrebink/Documents/Rebin's Workspace/iGrant/Flutter/Data4Diabetics/lib/main_prod.dart";
+				FLUTTER_TARGET = lib/main_prod.dart;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -802,7 +813,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -824,10 +835,15 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
-				FLUTTER_TARGET = "/Users/mohamedrebink/Documents/Rebin's Workspace/iGrant/Flutter/Data4Diabetics/lib/main_dev.dart";
+				FLUTTER_TARGET = lib/main_dev.dart;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Release.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -883,7 +899,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -905,10 +921,15 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
-				FLUTTER_TARGET = "/Users/mohamedrebink/Documents/Rebin's Workspace/iGrant/Flutter/Data4Diabetics/lib/main_prod.dart";
+				FLUTTER_TARGET = lib/main_prod.dart;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Release.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -964,7 +985,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -984,10 +1005,15 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
-				FLUTTER_TARGET = "/Users/mohamedrebink/Documents/Rebin's Workspace/iGrant/Flutter/Data4Diabetics/lib/main_dev.dart";
+				FLUTTER_TARGET = lib/main_dev.dart;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1043,7 +1069,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -1063,10 +1089,15 @@
 				DEVELOPMENT_TEAM = Y9726WB7V8;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
-				FLUTTER_TARGET = "/Users/mohamedrebink/Documents/Rebin's Workspace/iGrant/Flutter/Data4Diabetics/lib/main_prod.dart";
+				FLUTTER_TARGET = lib/main_prod.dart;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SQLCipher,
+					"$(inherited)",
+				);
 				INFOPLIST_FILE = "Runner/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Data4Diabetes;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1123,7 +1154,7 @@
 			repositoryURL = "https://github.com/L3-iGrant/privacy-dashboard-ios/";
 			requirement = {
 				kind = exactVersion;
-				version = 2025.10.3;
+				version = 2026.3.1;
 			};
 		};
 		BEE18F122EA09F0500F06EF4 /* XCRemoteSwiftPackageReference "data-wallet-sdk-ios" */ = {
@@ -1131,67 +1162,21 @@
 			repositoryURL = "https://github.com/L3-iGrant/data-wallet-sdk-ios";
 			requirement = {
 				kind = exactVersion;
-				version = 2025.10.3;
-			};
-		};
-		BEF755802E9E6E8B00ACF443 /* XCRemoteSwiftPackageReference "privacy-dashboard-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/L3-iGrant/privacy-dashboard-ios/";
-			requirement = {
-				kind = exactVersion;
-				version = 2025.10.2;
-			};
-		};
-		BEFA49812E9FB1C300FA0584 /* XCRemoteSwiftPackageReference "LibIndy" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/decentralised-dataexchange/LibIndy";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2025.8.2;
+				version = 2026.12.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		BE62738D2E97F80700527641 /* ama-ios-sdk */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = "ama-ios-sdk";
-		};
-		BEA0AE782E991BF700881166 /* PrivacyDashboardiOS */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = PrivacyDashboardiOS;
-		};
-		BEA0AE7B2E991C7B00881166 /* ama-ios-sdk */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = "ama-ios-sdk";
-		};
-		BEE12F482E97FAD800087DD3 /* ama-ios-sdk */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = "ama-ios-sdk";
-		};
 		BEE18F0D2EA018E100F06EF4 /* PrivacyDashboardiOS */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BEE18F0C2EA018E100F06EF4 /* XCRemoteSwiftPackageReference "privacy-dashboard-ios" */;
 			productName = PrivacyDashboardiOS;
 		};
-		BEE18F102EA0197000F06EF4 /* ama-ios-sdk */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = "ama-ios-sdk";
-		};
-		BEE18F132EA09F0500F06EF4 /* ama-ios-sdk */ = {
+		BEE18F132EA09F0500F06EF4 /* data-wallet-ios-sdk */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BEE18F122EA09F0500F06EF4 /* XCRemoteSwiftPackageReference "data-wallet-sdk-ios" */;
-			productName = "ama-ios-sdk";
-		};
-		BEF755812E9E6E8B00ACF443 /* PrivacyDashboardiOS */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BEF755802E9E6E8B00ACF443 /* XCRemoteSwiftPackageReference "privacy-dashboard-ios" */;
-			productName = PrivacyDashboardiOS;
-		};
-		BEFA49822E9FB1C300FA0584 /* LibIndy */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BEFA49812E9FB1C300FA0584 /* XCRemoteSwiftPackageReference "LibIndy" */;
-			productName = LibIndy;
+			productName = "data-wallet-ios-sdk";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
