@@ -133,9 +133,11 @@ class CredentialsController extends BaseController {
     if (url == null || !url.isAbsolute || !url.scheme.startsWith('http')) {
       return 'Enter the wallet provider URL';
     }
+    final projectNumber = wuaCloudProjectController.text.trim();
     if (showsCloudProjectNumber &&
-        (int.tryParse(wuaCloudProjectController.text.trim()) ?? 0) <= 0) {
-      return 'Enter the Google Cloud project number';
+        projectNumber.isNotEmpty &&
+        (int.tryParse(projectNumber) ?? 0) <= 0) {
+      return 'Enter a valid Google Cloud project number, or leave it empty';
     }
     return null;
   }
@@ -163,7 +165,7 @@ class CredentialsController extends BaseController {
 
   void useStagingWalletProvider() {
     wuaBaseUrlController.text = WalletSettings.stagingWalletProviderUrl;
-    wuaCloudProjectController.text = WalletSettings.stagingCloudProjectNumber;
+    wuaCloudProjectController.clear();
     saveWua();
   }
 

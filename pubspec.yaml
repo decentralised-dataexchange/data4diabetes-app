@@ -1,7 +1,7 @@
 name: Data4Diabetes
 description: Data4Diabetes App
 publish_to: none
-version: 2026.12.1+46
+version: 2026.12.1+51
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

@@ -146,6 +146,7 @@ class CredentailsView extends BaseView<CredentialsController> {
           child: _textField(
             controller: _c.wuaCloudProjectController,
             label: 'Google Cloud project number (Play Integrity)',
+            hint: 'Empty: from the build',
             keyboardType: TextInputType.number,
           ),
         ),
@@ -319,6 +320,7 @@ class CredentailsView extends BaseView<CredentialsController> {
   Widget _textField({
     required TextEditingController controller,
     required String label,
+    String? hint,
     TextInputType? keyboardType,
   }) {
     return TextField(
@@ -328,6 +330,8 @@ class CredentailsView extends BaseView<CredentialsController> {
       style: const TextStyle(fontSize: 13),
       decoration: InputDecoration(
         labelText: label,
+        hintText: hint,
+        floatingLabelBehavior: hint == null ? null : FloatingLabelBehavior.always,
         isDense: true,
         filled: true,
         fillColor: Palette.backgroundColor,

@@ -12,7 +12,6 @@ class WalletSettings {
 
   static const stagingWalletProviderUrl =
       'https://staging-oid4vc.igrant.io/organisation/4264f05a-e0cd-49cb-bb32-b664e1d0f448/service';
-  static const stagingCloudProjectNumber = '872246932852';
 
   /// disabled, display or enforce
   String trustMode;
@@ -37,7 +36,8 @@ class WalletSettings {
     this.batchShowCopiesLeft = false,
     this.wuaEnabled = true,
     this.wuaBaseUrl = stagingWalletProviderUrl,
-    this.wuaCloudProjectNumber = stagingCloudProjectNumber,
+    // Empty: Android uses the number from android/wallet.properties.
+    this.wuaCloudProjectNumber = '',
     this.viewMode = 'bottomSheet',
   });
 

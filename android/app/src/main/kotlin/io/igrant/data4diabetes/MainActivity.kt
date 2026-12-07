@@ -410,7 +410,9 @@ class MainActivity : FlutterFragmentActivity() {
         )
         wuaEnabled = call.argument<Boolean>("wuaEnabled") ?: false
         wuaBaseUrl = call.argument<String>("wuaBaseUrl")?.trim()?.ifEmpty { null }
+        // Developer Options can override the number from android/wallet.properties.
         wuaCloudProjectNumber = call.argument<String>("wuaCloudProjectNumber")?.trim()?.toLongOrNull()
+            ?: BuildConfig.WUA_CLOUD_PROJECT_NUMBER.toLongOrNull()
         walletViewMode = if (call.argument<String>("viewMode") == "fullScreen")
             io.igrant.data_wallet.utils.ViewMode.FullScreen
         else
