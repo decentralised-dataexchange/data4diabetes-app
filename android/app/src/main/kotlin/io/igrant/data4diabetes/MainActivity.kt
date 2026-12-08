@@ -210,8 +210,12 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "ShowDataAgreementPolicy" -> {
                     val dataAgreementResponse: String? = call.argument("dataAgreementResponse")
+                    val languageCode: String? = call.argument("languageCode")
                     PrivacyDashboard.showDataAgreementPolicy()
-                        .withDataAgreement(dataAgreementResponse ?: "").withLocale("sv") .withViewMode(ViewMode.BottomSheet).start(this)
+                        .withDataAgreement(dataAgreementResponse ?: "")
+                        .withLocale(languageCode ?: "sv")
+                        .withViewMode(ViewMode.BottomSheet)
+                        .start(this)
                 }
                 "CreateIndividual" -> {
                     val apiKey: String? = call.argument("apiKey")
