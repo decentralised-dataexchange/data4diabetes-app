@@ -252,20 +252,26 @@ class RegisterController extends BaseController {
     } else {
       var languageCode = _languageController.languageCode.value;
 
-      var response = await platform.invokeMethod('CreateIndividual', {
-        "apiKey": PrivacyDashboard().apiKey,
-        "baseUrl": PrivacyDashboard().baseUrl,
-        "name": firstNameController.text,
-        "phone": isdCode! + mobileNumberController.text,
-        "languageCode": languageCode,
-        "fcmToken": PushHelper.fcmToken,
-        "deviceType": Platform.isIOS? "ios" : "android"
-
-      });
-
-      Map<String, dynamic> responseMap = json.decode(response);
-      Map<String, dynamic> individual = responseMap['individual'];
-      String? id = individual['id'];
+      String? id;
+      try {
+        var response = await platform.invokeMethod('CreateIndividual', {
+          "apiKey": PrivacyDashboard().apiKey,
+          "baseUrl": PrivacyDashboard().baseUrl,
+          "name": firstNameController.text,
+          "phone": isdCode! + mobileNumberController.text,
+          "languageCode": languageCode,
+          "fcmToken": PushHelper.fcmToken,
+          "deviceType": Platform.isIOS ? "ios" : "android"
+        });
+        Map<String, dynamic> responseMap = json.decode(response);
+        id = responseMap['individual']?['id'];
+      } catch (e) {
+        debugPrint('CreateIndividual failed: $e');
+      }
+      if (id == null || id.isEmpty) {
+        GetSnackToast(message: 'Something went wrong.Please try again');
+        return;
+      }
       SharedPreferences _prefs = await SharedPreferences.getInstance();
       _prefs.setString('privacyDashboarduserId', id ?? "");
 
@@ -329,7 +335,7 @@ class RegisterController extends BaseController {
       var userId = _prefs.getString('privacyDashboarduserId');
       var response = await platform.invokeMethod('GetDataAgreement', {
         "apiKey": PrivacyDashboard().apiKey,
-        "userId": userId ,
+        "userId": "", // reading an agreement needs no individual
         "dataAgreementID": sharingDataAgreementID,
         "baseUrl": PrivacyDashboard().baseUrl,
         "languageCode": languageCode
@@ -378,7 +384,7 @@ class RegisterController extends BaseController {
       var userId = _prefs.getString('privacyDashboarduserId');
       var response = await platform.invokeMethod('GetDataAgreementWithApiKey', {
         "apiKey": PrivacyDashboard().apiKey,
-        "userId": userId ,
+        "userId": "", // reading an agreement needs no individual
         "dataAgreementID": sharingDataAgreementID,
         "baseUrl": PrivacyDashboard().baseUrl,
         "languageCode": languageCode
