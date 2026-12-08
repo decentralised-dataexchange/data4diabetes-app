@@ -52,6 +52,10 @@ class RegisterController extends BaseController {
   int maxProgressValue = 100;
   var dataAgreementId = "654cf0db9684ed907ce07c5";
 
+  /// TEMPORARY: sent as `lastname` when the Privacy Dashboard could not
+  /// create an individual (consentManagement disabled).
+  static const String dummyPrivacyDashboardUserId = "INDIVIDUAL_ID_PENDING";
+
   var thirdPartyOrgName = "Data4Diabetes";
   String? accessToken;
   var redirectUrl = "https://www.govstack.global/";
@@ -67,8 +71,11 @@ class RegisterController extends BaseController {
   void registerUser() async {
     var languageCode = _languageController.languageCode.value;
     // try {
-      SharedPreferences _prefs = await SharedPreferences.getInstance();
-      var userId = _prefs.getString('privacyDashboarduserId');
+    SharedPreferences _prefs = await SharedPreferences.getInstance();
+    var userId = _prefs.getString('privacyDashboarduserId');
+    if (userId == null || userId.isEmpty) {
+      userId = dummyPrivacyDashboardUserId;
+    }
     //   var response = await platform.invokeMethod('DataSharing', {
     //     "apiKey": PrivacyDashboard().apiKey,
     //     "userId": userId,
@@ -252,22 +259,31 @@ class RegisterController extends BaseController {
     } else {
       var languageCode = _languageController.languageCode.value;
 
-      var response = await platform.invokeMethod('CreateIndividual', {
-        "apiKey": PrivacyDashboard().apiKey,
-        "baseUrl": PrivacyDashboard().baseUrl,
-        "name": firstNameController.text,
-        "phone": isdCode! + mobileNumberController.text,
-        "languageCode": languageCode,
-        "fcmToken": PushHelper.fcmToken,
-        "deviceType": Platform.isIOS? "ios" : "android"
+      try {
+        var response = await platform.invokeMethod('CreateIndividual', {
+          "apiKey": PrivacyDashboard().apiKey,
+          "baseUrl": PrivacyDashboard().baseUrl,
+          "name": firstNameController.text,
+          "phone": isdCode! + mobileNumberController.text,
+          "languageCode": languageCode,
+          "fcmToken": PushHelper.fcmToken,
+          "deviceType": Platform.isIOS ? "ios" : "android"
+        });
 
-      });
-
-      Map<String, dynamic> responseMap = json.decode(response);
-      Map<String, dynamic> individual = responseMap['individual'];
-      String? id = individual['id'];
-      SharedPreferences _prefs = await SharedPreferences.getInstance();
-      _prefs.setString('privacyDashboarduserId', id ?? "");
+        Map<String, dynamic> responseMap = json.decode(response);
+        Map<String, dynamic> individual = responseMap['individual'];
+        String? id = individual['id'];
+        SharedPreferences _prefs = await SharedPreferences.getInstance();
+        _prefs.setString('privacyDashboarduserId', id ?? "");
+      } catch (e) {
+        // TEMPORARY: any Privacy Dashboard error must not block registration.
+        // Log it, use the placeholder id and continue.
+        debugPrint('Privacy Dashboard error (CreateIndividual) - '
+            'continuing registration: $e');
+        SharedPreferences _prefs = await SharedPreferences.getInstance();
+        await _prefs.setString(
+            'privacyDashboarduserId', dummyPrivacyDashboardUserId);
+      }
 
       getDataAgreement(
           sharingDataAgreementID:
@@ -302,20 +318,27 @@ class RegisterController extends BaseController {
                 PrivacyDashboard().backupAndRestoreDataAgreementId,
             isFlag: true);
         // Handle success
-        int index = selectedPage.value + 1;
-        pageController.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.ease,
-        );
+        _goToNextPage();
       } else {
         GetSnackToast(message: 'Something went wrong.Please try again');
       }
       hideLoading();
     } catch (e) {
       hideLoading();
-      GetSnackToast(message: e.toString());
+      // TEMPORARY: any Privacy Dashboard error must not block registration.
+      debugPrint('Privacy Dashboard error (DataSharing) - '
+          'continuing registration: $e');
+      _goToNextPage();
     }
+  }
+
+  void _goToNextPage() {
+    int index = selectedPage.value + 1;
+    pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.ease,
+    );
   }
 
   getDataAgreement(
@@ -365,7 +388,8 @@ class RegisterController extends BaseController {
       }
     } catch (e) {
       hideLoading();
-      GetSnackToast(message: e.toString());
+      // TEMPORARY: never show the raw Privacy Dashboard error to the user.
+      debugPrint('Privacy Dashboard error (GetDataAgreement): $e');
     }
   }
 
@@ -394,7 +418,8 @@ class RegisterController extends BaseController {
       //  hideLoading();
     } catch (e) {
       hideLoading();
-      GetSnackToast(message: e.toString());
+      // TEMPORARY: never show the raw Privacy Dashboard error to the user.
+      debugPrint('Privacy Dashboard error (GetDataAgreementWithApiKey): $e');
     }
   }
 }
