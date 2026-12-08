@@ -154,7 +154,7 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 
     // Data Wallet SDK: brings its other modules and dependencies through its POM.
-    implementation 'com.github.L3-iGrant:data_wallet:2026.12.2'
+    implementation 'com.github.L3-iGrant:data_wallet:2026.12.3'
     implementation 'com.github.L3-iGrant:privacy-dashboard-android:2026.4.2'
 
     implementation platform('com.google.firebase:firebase-bom:33.5.1')

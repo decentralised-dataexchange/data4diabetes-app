@@ -36,7 +36,7 @@ The app is written in Flutter and is released towards android and iOS and will b
 | Flutter | 3.47 or later |
 | Android | Android Studio, JDK 17, minimum Android 9 (API 28), target API 36 |
 | iOS | Xcode with CocoaPods, minimum iOS 16.6, a device (the simulator is not supported) |
-| Data Wallet SDK | 2026.12.2 on Android and iOS |
+| Data Wallet SDK | 2026.12.3 on Android, 2026.12.2 on iOS |
 
 The Data Wallet SDKs are private. Ask an L3-iGrant organisation owner for read access to `data-wallet-sdk-android`, `android-stack-view`, `qr-code-scanner-android` and `data-wallet-sdk-ios`.
 
