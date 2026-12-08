@@ -101,3 +101,5 @@ local.properties
 .fvm/*
 
 *.env
+# Privacy Dashboard API key, passed with --dart-define-from-file
+privacy_dashboard.json

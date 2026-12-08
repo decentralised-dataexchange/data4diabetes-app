@@ -40,6 +40,16 @@ The app is written in Flutter and is released towards android and iOS and will b
 
 The Data Wallet SDKs are private. Ask an L3-iGrant organisation owner for read access to `data-wallet-sdk-android`, `android-stack-view`, `qr-code-scanner-android` and `data-wallet-sdk-ios`.
 
+### Privacy Dashboard API key
+
+The app reads the Privacy Dashboard API key from the build, not from the code. Ask an iGrant.io administrator for the key, then create `privacy_dashboard.json` in the project root:
+
+```
+{"PRIVACY_DASHBOARD_API_KEY": "<your key>"}
+```
+
+The file is ignored by git. Pass it to every run and build with `--dart-define-from-file=privacy_dashboard.json`, as in the commands below. Without it, registration, data agreements and other Privacy Dashboard calls fail.
+
 ### Android
 
 The Android SDK is downloaded from GitHub Packages, which needs a personal access token.
@@ -58,7 +68,7 @@ The Android SDK is downloaded from GitHub Packages, which needs a personal acces
    The file is ignored by git. On a build server, set the `WUA_CLOUD_PROJECT_NUMBER` environment variable instead. Without it, the wallet requests attestation without a Play Integrity token. Developer Options can override the number.
 4. Run the app:
    ```
-   flutter run --flavor dev -t lib/main_dev.dart
+   flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=privacy_dashboard.json
    ```
 
 ### iOS
@@ -72,7 +82,7 @@ The iOS SDK is a Swift package that Xcode downloads from GitHub with your saved 
 2. Sign in to Xcode with an Apple ID that is a member of the development team, and turn on Developer Mode on the iPhone.
 3. Run the app:
    ```
-   FLUTTER_XCODE_SWIFT_ENABLE_EXPLICIT_MODULES=NO flutter run --flavor dev -t lib/main_dev.dart
+   FLUTTER_XCODE_SWIFT_ENABLE_EXPLICIT_MODULES=NO flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=privacy_dashboard.json
    ```
    The variable works around a missing dependency in Privacy Dashboard iOS ([privacy-dashboard-ios#27](https://github.com/L3-iGrant/privacy-dashboard-ios/issues/27)).
 
@@ -83,7 +93,21 @@ The iOS SDK is a Swift package that Xcode downloads from GitHub with your saved 
 | dev | `lib/main_dev.dart` |
 | prod | `lib/main_prod.dart` |
 
-For the Play Store, build an app bundle with `flutter build appbundle --flavor prod -t lib/main_prod.dart`. Every native library in the bundle is 16 KB aligned, as Google Play requires.
+For the Play Store, build an app bundle:
+
+```
+flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=privacy_dashboard.json
+```
+
+Every native library in the bundle is 16 KB aligned, as Google Play requires. Release signing reads `android/key.properties` (`storeFile`, `keyAlias`, `storePassword`, `keyPassword`), which is ignored by git.
+
+For the App Store, build the archive with Flutter rather than archiving in Xcode, so that the key and the build setting are applied:
+
+```
+FLUTTER_XCODE_SWIFT_ENABLE_EXPLICIT_MODULES=NO flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=privacy_dashboard.json
+```
+
+Then open `build/ios/archive/Runner.xcarchive` in Xcode and upload it from the Organizer with Distribute App.
 
 ### Sign-in redirect
 
