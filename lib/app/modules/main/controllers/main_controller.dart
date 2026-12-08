@@ -17,18 +17,10 @@ class MainController extends BaseController {
   void onInit() async {
     super.onInit();
 
-    var locales = Locale(await getLocale());
-
-    if (locales.languageCode == "en") {
-      locales = Locale(ENGLISH);
-      setLocale(ENGLISH);
-      Get.updateLocale(locales);
-      print("english");
-    } else if (locales.languageCode == "sv") {
-      locales = Locale(SWEDISH);
-      setLocale(SWEDISH);
-      Get.updateLocale(locales);
-      print("swedish");
+    var code = await getLocale();
+    if (supportedLanguages.containsKey(code)) {
+      setLocale(code);
+      Get.updateLocale(Locale(code));
     }
   }
 

@@ -91,7 +91,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "SetLanguage" -> {
                     val code: String? = call.argument("code")
-                    if (code != null) DataWallet.changeLanguage(this, code)
+                    if (code != null) DataWallet.changeLanguage(this, androidLanguage(code))
                     result.success(null)
                 }
                 "GetSdkInfo" -> {
@@ -120,7 +120,7 @@ class MainActivity : FlutterFragmentActivity() {
                         .withUserId(userId ?: "68df5f887dc011bd47b95a07")
                         .withBaseUrl(baseUrl ?: "https://staging-api.igrant.io/v2")
                         .withOrganisationId(organisationId ?: "68f02498a925e3c4c2a92b15")
-                        .withLocale(languageCode ?: "sv")
+                        .withLocale(androidLanguage(languageCode ?: "sv"))
                         .withViewMode(ViewMode.BottomSheet)
                         .start(this)
                 }
@@ -213,7 +213,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val languageCode: String? = call.argument("languageCode")
                     PrivacyDashboard.showDataAgreementPolicy()
                         .withDataAgreement(dataAgreementResponse ?: "")
-                        .withLocale(languageCode ?: "sv")
+                        .withLocale(androidLanguage(languageCode ?: "sv"))
                         .withViewMode(ViewMode.BottomSheet)
                         .start(this)
                 }
@@ -510,4 +510,7 @@ class MainActivity : FlutterFragmentActivity() {
             Log.w("Notification", "POST_NOTIFICATIONS permission not granted")
         }
     }
+
+    /** Flutter and iOS name Norwegian "nb", the Android SDKs name it "no". */
+    private fun androidLanguage(code: String): String = if (code == "nb") "no" else code
 }

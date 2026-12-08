@@ -28,6 +28,31 @@ Future<String> getLocale() async {
 const String ENGLISH = 'en';
 const String SWEDISH = 'sv';
 
+/// The languages of the app, the same as the Data Wallet SDK, each with its
+/// name in that language for the language picker.
+const Map<String, String> supportedLanguages = {
+  'en': 'English',
+  'sv': 'Svenska',
+  'bg': 'Български',
+  'da': 'Dansk',
+  'de': 'Deutsch',
+  'el': 'Ελληνικά',
+  'es': 'Español',
+  'et': 'Eesti',
+  'fi': 'Suomi',
+  'fr': 'Français',
+  'it': 'Italiano',
+  'nb': 'Norsk',
+  'nl': 'Nederlands',
+  'pl': 'Polski',
+  'pt': 'Português',
+  'ro': 'Română',
+};
+
+/// The name of a language in that language, or English when unknown.
+String languageName(String? code) =>
+    supportedLanguages[code] ?? supportedLanguages[ENGLISH]!;
+
 Locale _locale(String languageCode) {
   switch (languageCode) {
     case ENGLISH:

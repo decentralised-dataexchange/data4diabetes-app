@@ -1,3 +1,4 @@
+import 'package:Data4Diabetes/app/LanguageSupport.dart';
 import 'package:Data4Diabetes/app/Constants/Palette.dart';
 import 'package:Data4Diabetes/app/modules/Dexcom/views/dexcom_view.dart';
 import 'package:Data4Diabetes/app/modules/insights/controllers/insights_controller.dart';
@@ -135,9 +136,7 @@ class SettingsView extends BaseView<SettingsController> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            (controller.languageCode.value) == 'en'
-                ? controller.appLocalization.settingsEnglish
-                : controller.appLocalization.settingsSwedish,
+            languageName(controller.languageCode.value),
             style: const TextStyle(
               color: Colors.black45,
               fontSize: 14,
