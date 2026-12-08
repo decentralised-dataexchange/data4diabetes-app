@@ -34,7 +34,7 @@ import io.igrant.data_wallet.utils.restoreCallback.RestoreCallback
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
-private const val WALLET_SDK_VERSION = "2026.12.2"
+private const val WALLET_SDK_VERSION = "2026.12.3"
 
 // Sign-in redirect for authorization code offers, registered for the SDK's
 // InitializeActivity in AndroidManifest.xml. Same value as on iOS.
