@@ -15,20 +15,10 @@ class LanguageController extends BaseController {
     super.onInit();
       languageCode.value = Get.locale?.languageCode ?? '';
   }
-  void updateLanguage(BuildContext context, String langauge) async {
-    if (langauge == 'English') {
-      var locale = const Locale(ENGLISH);
-      setLocale(ENGLISH);
-      await Get.updateLocale(locale);
-      print("english clicked");
-      languageCode.value = 'en';
-    } else {
-      var locale = const Locale(SWEDISH);
-      setLocale(SWEDISH);
-      await Get.updateLocale(locale);
-      print("swedish clicked");
-      languageCode.value = 'sv';
-    }
+  void updateLanguage(BuildContext context, String code) async {
+    setLocale(code);
+    await Get.updateLocale(Locale(code));
+    languageCode.value = code;
     final SettingsController sideMenuController = Get.find();
     sideMenuController.refreshLanguage();
   }
