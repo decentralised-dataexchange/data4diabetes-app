@@ -105,7 +105,12 @@ class _MyAppState extends State<MyApp> {
 
   void _initPrivacyDashboard() async {
     SharedPreferences _prefs = await SharedPreferences.getInstance();
-    if (_prefs.getString('privacyDashboardApiKey') == null) {
+    // Follow the build's key, unless Developer Options set a different one
+    var buildKey = PrivacyDashboard().apiKey;
+    var storedKey = _prefs.getString('privacyDashboardApiKey');
+    var lastBuildKey = _prefs.getString('privacyDashboardBuildApiKey');
+    _prefs.setString('privacyDashboardBuildApiKey', buildKey);
+    if (storedKey == null || lastBuildKey == null || storedKey == lastBuildKey) {
       _prefs.setString('privacyDashboardApiKey', PrivacyDashboard().apiKey);
       _prefs.setString('privacyDashboardbaseUrl', PrivacyDashboard().baseUrl);
       _prefs.setString('privacyDashboardorgId', PrivacyDashboard().organisationId);
