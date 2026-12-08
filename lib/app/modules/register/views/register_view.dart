@@ -333,6 +333,10 @@ class RegisterView extends BaseView<RegisterController> {
     return Obx(
       () => BottomAppBar(
         elevation: 0,
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        // 52 button + 12 top and bottom padding + the gap under the button
+        height: 76 + MediaQuery.of(context).size.height * buttonSizedHeight,
         child: _registerController.selectedIndex == 0
             ? _buttonNext(context)
             : _registerController.selectedIndex == 1
