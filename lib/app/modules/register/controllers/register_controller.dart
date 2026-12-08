@@ -342,6 +342,7 @@ class RegisterController extends BaseController {
       if (isFlag != true) {
         await platform.invokeMethod('ShowDataAgreementPolicy', {
           "dataAgreementResponse": response,
+          "languageCode": languageCode,
         });
       }
 
@@ -390,6 +391,7 @@ class RegisterController extends BaseController {
 
       await platform.invokeMethod('ShowDataAgreementPolicy', {
         "dataAgreementResponse": response,
+          "languageCode": languageCode,
       });
       //  hideLoading();
     } catch (e) {

@@ -37,26 +37,22 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _initLocale() async {
-    String langCode;
     SharedPreferences _prefs = await SharedPreferences.getInstance();
-    String? lang = _prefs.getString('languageCode');
-    if (lang == null) {
-      Locale deviceLocale = window.locale;
-      langCode = deviceLocale.languageCode;
-      setLocale(langCode);
-    } else {
-      langCode = lang;
-    }
     List<Locale> supportedLanguages = _getSupportedLocal();
-    if (supportedLanguages.contains(Locale(langCode))) {
-      setState(() {
-        _locale = Locale(langCode);
-      });
-    } else {
-      setState(() {
-        _locale = const Locale('en'); // Set English as the fallback locale
-      });
+    bool isSupported(String? code) =>
+        code != null && supportedLanguages.contains(Locale(code));
+
+    // First install: take the phone's language if the app has it, else
+    // English. After that the language chosen in the app is kept.
+    String? langCode = _prefs.getString('languageCode');
+    if (!isSupported(langCode)) {
+      String deviceCode = window.locale.languageCode;
+      langCode = isSupported(deviceCode) ? deviceCode : 'en';
+      await setLocale(langCode);
     }
+    setState(() {
+      _locale = Locale(langCode!);
+    });
   }
 
   @override
