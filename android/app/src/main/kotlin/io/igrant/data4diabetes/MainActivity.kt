@@ -389,6 +389,25 @@ class MainActivity : FlutterFragmentActivity() {
 
     }
 
+    /**
+     * FlutterFragmentActivity.onRequestPermissionsResult dereferences its private flutterFragment
+     * without a null check. While the activity is relaunched (process death or a configuration
+     * change), Android can deliver a pending permission result before the fragment exists, which
+     * crashes with a NullPointerException. In that case there is no Flutter fragment to receive
+     * the result yet, so dropping it is safe.
+     */
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        try {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        } catch (e: NullPointerException) {
+            Log.w("MainActivity", "Permission result arrived before FlutterFragment was ready", e)
+        }
+    }
+
     /** Applies the wallet settings Dart sends with InitWallet and ConfigureWallet. */
     private fun configureWallet(call: MethodCall) {
         DataWallet.configureSignInRedirect(SIGN_IN_REDIRECT_URI)
