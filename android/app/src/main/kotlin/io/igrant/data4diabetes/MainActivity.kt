@@ -374,7 +374,8 @@ class MainActivity : FlutterFragmentActivity() {
                             connectionName = connectionName,
                             location = location,
                             issuedDate = issuedDate,
-                            vct = vct
+                            vct = vct,
+                            logo = "https://storage.googleapis.com/igrant-api-images/data4diabetes_final.jpeg"
                         )
                         Log.d("SelfAttested", "Credential added: $response")
                         result.success(response)
