@@ -225,13 +225,24 @@ class CredentialsController extends BaseController {
   }
 
   deleteWallet() async {
+    // Close the confirm dialog, then show the loader until the native deletion
+    // has finished (it can take a while with many cards).
+    Get.back();
+    showLoading();
     try {
       await platform.invokeMethod('DeleteWallet');
     } on PlatformException catch (e) {
-      Get.back();
+      hideLoading();
       _toast(e.message ?? 'The wallet could not be deleted', error: true);
+
+      return;
+    } catch (e) {
+      hideLoading();
+      _toast('The wallet could not be deleted', error: true);
+
       return;
     }
+    hideLoading();
     Get.rawSnackbar(message: "Wallet deleted successfully", backgroundColor: Colors.green);
     SharedPreferences _prefs = await SharedPreferences.getInstance();
     Set<String> keys = _prefs.getKeys();
