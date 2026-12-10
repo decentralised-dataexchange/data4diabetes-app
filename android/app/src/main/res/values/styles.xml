@@ -21,7 +21,27 @@
          running.
          
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
-    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    <style name="NormalTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+
+    <!-- Overrides the Data Wallet SDK's AppTheme (same name, app resources win).
+         The SDK shows Material Snackbars on top of its activities, which need a Material
+         theme. ".Bridge" keeps the AppCompat look. AppTheme.NoActionBar, .Sheet, .Plain,
+         .ConnectionDetail and .CompactMenu all inherit from AppTheme, so this covers them. -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">#4C4C4C</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <!-- Overrides the SDK's DataWalletSheetHostTheme, used by the SDK's bottom-sheet host
+         activities. Same items as the SDK, only the parent is Material (Bridge). -->
+    <style name="DataWalletSheetHostTheme" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
     </style>
 </resources>
