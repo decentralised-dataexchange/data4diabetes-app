@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/L3-iGrant/data-wallet-sdk-ios",
       "state" : {
-        "revision" : "b056428523ca94154f874f0a59ec7e2f62469150",
-        "version" : "2026.12.2"
+        "revision" : "db77e38e12f0b807b1077ced22fe2c64cd24ddcf",
+        "version" : "2026.12.3"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/decentralised-dataexchange/eudi-wallet-oid4vc-ios",
       "state" : {
-        "revision" : "b32993048c4a730aede6100dfb52969daaf761f1",
-        "version" : "2026.12.2"
+        "revision" : "b34254095bd1d9c691560108b96f0af4c749139e",
+        "version" : "2026.12.3"
       }
     },
     {
